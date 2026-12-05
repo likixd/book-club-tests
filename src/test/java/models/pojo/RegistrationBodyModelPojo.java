@@ -29,6 +29,5 @@ public class RegistrationBodyModelPojo   {
     @Override
     public String toString() {
         return "{\"username\":\"" + username + "\", \"password\": \"" + password + "\"}";
-
     }
 }

@@ -1,9 +1,8 @@
 package tests;
-
-import io.restassured.http.ContentType;
 import models.pojo.RegistrationBodyModelPojo;
 import models.pojo.RegistrationResponseModelPojo;
 import net.datafaker.Faker;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
@@ -14,15 +13,21 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 //https://book-club.qa.guru/api/v1/docs/swagger/
 
 public class RegistrationTests {
+    String username;
+    String password;
 
-    @Test
-    public void successfulRegistrationTest(){
-
+    @BeforeEach
+    public void prepareTestData(){
         Faker faker = new Faker();
         String username = faker.name().firstName();
         String password = faker.name().maleFirstName();
 
-        System.out.println(username + " passik: "+  password);
+    }
+
+
+    @Test
+    public void successfulRegistrationTest(){
+
         String data = "{\"username\":\"" + username + "\", \"password\": \"" + password + "\"}";
 
         given()
@@ -40,9 +45,6 @@ public class RegistrationTests {
 
     @Test
     public void successfulRegistrationTest_with_pojo(){
-        Faker faker = new Faker();
-        String username = faker.name().firstName();
-        String password = faker.name().maleFirstName();
 
         RegistrationBodyModelPojo data = new RegistrationBodyModelPojo();
         data.setUsername(username);
@@ -69,12 +71,6 @@ public class RegistrationTests {
 
     @Test
     public void successfulRegistrationTest_badPractice(){
-
-        Faker faker = new Faker();
-        String username = faker.name().firstName();
-        String password = faker.name().maleFirstName();
-
-        System.out.println(username + " passik: "+  password);
         String data = "{\"username\":\"" + username + "\", \"password\": \"" + password + "\"}";
 
         given()
@@ -92,12 +88,6 @@ public class RegistrationTests {
 
     @Test
     public void existingUser400Test(){
-
-        Faker faker = new Faker();
-        String username = faker.name().firstName();
-        String password = faker.name().maleFirstName();
-
-        System.out.println(username + " passik: "+  password);
         String data = "{\"username\":\"" + username + "\", \"password\": \"" + password + "\"}";
 
         given()
@@ -126,12 +116,6 @@ public class RegistrationTests {
 
     @Test
     public void invalidUsername400Test(){
-
-        Faker faker = new Faker();
-        String username = faker.name().fullName();
-        String password = faker.name().maleFirstName();
-
-        System.out.println(username + " passik: "+  password);
         String data = "{\"username\":\"" + username + "\", \"password\": \"" + password + "\"}";
 
         given()
@@ -149,14 +133,6 @@ public class RegistrationTests {
 
     @Test
     public void unsupportedMediaType415Test(){
-
-        //https://book-club.qa.guru/api/v1/docs/swagger/
-
-        Faker faker = new Faker();
-        String username = faker.name().fullName();
-        String password = faker.name().maleFirstName();
-
-        System.out.println(username + " passik: "+  password);
         String data = "{\"username\":\"" + username + "\", \"password\": \"" + password + "\"}";
 
         given()
@@ -173,11 +149,6 @@ public class RegistrationTests {
 
     @Test
     public void negativeRegistration500Test(){
-        Faker faker = new Faker();
-        String username = faker.name().fullName();
-        String password = faker.name().maleFirstName();
-
-        System.out.println(username + " passik: "+  password);
         String data = "{\"username\":\"" + username + "\", \"password\": \"" + password + "\"}";
 
         given()
