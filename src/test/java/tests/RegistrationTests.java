@@ -1,4 +1,6 @@
 package tests;
+import models.lombok.RegistrationBodyModelLombok;
+import models.lombok.RegistrationResponseModelLombok;
 import models.pojo.RegistrationBodyModelPojo;
 import models.pojo.RegistrationResponseModelPojo;
 import net.datafaker.Faker;
@@ -19,8 +21,8 @@ public class RegistrationTests {
     @BeforeEach
     public void prepareTestData(){
         Faker faker = new Faker();
-        String username = faker.name().firstName();
-        String password = faker.name().maleFirstName();
+        username = faker.name().firstName();
+        password = faker.name().maleFirstName();
 
     }
 
@@ -41,6 +43,31 @@ public class RegistrationTests {
                 .statusCode(201)
                 .body("username", is(username))
                 .body("id", notNullValue());
+    }
+
+    @Test
+    public void successfulRegistrationTest_with_lombok(){
+
+        RegistrationBodyModelLombok data = new RegistrationBodyModelLombok();
+        data.setUsername(username);
+        data.setPassword(password);
+
+        // с конструктором
+//        RegistrationBodyModelLombok data = new RegistrationBodyModelLombok(username, password);
+
+        RegistrationResponseModelLombok registrationResponse = given()
+                .log().all()
+                .contentType(JSON)
+                .body(data)
+                .when()
+                .post("https://book-club.qa.guru/api/v1/users/register/")
+                .then()
+                .log().all()
+                .statusCode(201)
+                .extract()
+                .as(RegistrationResponseModelLombok.class);
+
+        assertEquals(username, registrationResponse.getUsername());
     }
 
     @Test

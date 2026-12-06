@@ -4,11 +4,14 @@ public class RegistrationBodyModelPojo   {
     String username;
     String password;
 
-    //конструктор (использовать с не более 4х переменных
+//конструктор (использовать с не более 4х переменных
 //    public RegistrationBodyModelPojo(String username, String password){
 //        this.username = username;
 //        this.password = password;
 //    }
+// пустой тоже должен быть
+//    public RegistrationBodyModelPojo(String username, String password) {}
+
 
     public String getUsername() {
         return username;
