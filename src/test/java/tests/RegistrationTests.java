@@ -3,11 +3,15 @@ import models.lombok.RegistrationBodyModelLombok;
 import models.lombok.RegistrationResponseModelLombok;
 import models.pojo.RegistrationBodyModelPojo;
 import models.pojo.RegistrationResponseModelPojo;
+import models.records.ExistingUser400ResponseModelRecords;
+import models.records.RegistrationBodyModelRecords;
+import models.records.RegistrationResponseModelRecords;
 import net.datafaker.Faker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
+import static io.restassured.RestAssured.responseSpecification;
 import static io.restassured.http.ContentType.JSON;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
@@ -23,9 +27,7 @@ public class RegistrationTests {
         Faker faker = new Faker();
         username = faker.name().firstName();
         password = faker.name().maleFirstName();
-
     }
-
 
     @Test
     public void successfulRegistrationTest(){
@@ -43,6 +45,25 @@ public class RegistrationTests {
                 .statusCode(201)
                 .body("username", is(username))
                 .body("id", notNullValue());
+    }
+
+    @Test
+    public void successfulRegistrationTest_with_records(){
+        RegistrationBodyModelRecords data = new RegistrationBodyModelRecords(username, password);
+
+        RegistrationResponseModelRecords registrationResponse = given()
+                .log().all()
+                .contentType(JSON)
+                .body(data)
+                .when()
+                .post("https://book-club.qa.guru/api/v1/users/register/")
+                .then()
+                .log().all()
+                .statusCode(201)
+                .extract()
+                .as(RegistrationResponseModelRecords.class);
+
+        assertEquals(username, registrationResponse.username());
     }
 
     @Test
@@ -95,7 +116,6 @@ public class RegistrationTests {
         assertEquals(username, registrationResponse.getUsername());
     }
 
-
     @Test
     public void successfulRegistrationTest_badPractice(){
         String data = "{\"username\":\"" + username + "\", \"password\": \"" + password + "\"}";
@@ -115,7 +135,7 @@ public class RegistrationTests {
 
     @Test
     public void existingUser400Test(){
-        String data = "{\"username\":\"" + username + "\", \"password\": \"" + password + "\"}";
+        RegistrationBodyModelRecords data = new RegistrationBodyModelRecords(username, password);
 
         given()
                 .log().all()
@@ -129,6 +149,7 @@ public class RegistrationTests {
                 .body("username", is(username))
                 .body("id", notNullValue());
 
+        ExistingUser400ResponseModelRecords response =
         given()
                 .log().all()
                 .contentType(JSON)
@@ -138,7 +159,12 @@ public class RegistrationTests {
                 .then()
                 .log().all()
                 .statusCode(400)
-                .body("username[0]", is( "A user with that username already exists."));
+                .extract()
+                .as(ExistingUser400ResponseModelRecords.class);
+
+        String expectedError = "A user with that username already exists.";
+        assertEquals(expectedError, response.username().get(0));
+        assertEquals(expectedError, response.username().getFirst());
     }
 
     @Test
