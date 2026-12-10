@@ -1,17 +1,16 @@
 package tests;
-import models.lombok.RegistrationBodyModelLombok;
-import models.lombok.RegistrationResponseModelLombok;
-import models.pojo.RegistrationBodyModelPojo;
-import models.pojo.RegistrationResponseModelPojo;
-import models.records.ExistingUser400ResponseModelRecords;
-import models.records.RegistrationBodyModelRecords;
-import models.records.RegistrationResponseModelRecords;
+import models.registration.lombok.RegistrationBodyModelLombok;
+import models.registration.lombok.RegistrationResponseModelLombok;
+import models.registration.pojo.RegistrationBodyModelPojo;
+import models.registration.pojo.RegistrationResponseModelPojo;
+import models.registration.records.ExistingUser400ResponseModelRecords;
+import models.registration.records.RegistrationBodyModelRecords;
+import models.registration.records.RegistrationResponseModelRecords;
 import net.datafaker.Faker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
-import static io.restassured.RestAssured.responseSpecification;
 import static io.restassured.http.ContentType.JSON;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
