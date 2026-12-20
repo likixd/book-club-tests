@@ -33,4 +33,12 @@ public class LoginSpecs {
             .expectBody("detail", notNullValue())
             .build();
 
+    public static ResponseSpecification emptyUsernameLoginResponseSpec = new ResponseSpecBuilder()
+            .log(ALL)
+            .expectStatusCode(400)
+            .expectBody(matchesJsonSchemaInClasspath(
+                    "schemas/login/empty_username_login_response_schema.json"))
+            .expectBody("username", notNullValue())
+            .build();
+
 }

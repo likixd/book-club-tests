@@ -1,25 +1,20 @@
 package tests;
+import models.login.EmptyUsernameLoginResponseModel;
 import models.login.LoginBodyModel;
 import models.login.SuccessfulLoginResponseModel;
 import models.login.WrongCredentialsLoginResponseModel;
 import org.junit.jupiter.api.Test;
-
 import static io.restassured.RestAssured.given;
-import static io.restassured.http.ContentType.JSON;
-import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.notNullValue;
 import static specs.login.LoginSpecs.*;
+import static tests.TestData.*;
 //https://book-club.qa.guru/api/v1/docs/swagger/
 
 public class LoginTests extends BaseTest{
-    String username = "rimma";
-    String password = "rimma123";
-    String wrongPassword = "rimma12";
 
     @Test
     public void successfulLoginTest(){
-        LoginBodyModel loginData = new LoginBodyModel(username, password);
+        LoginBodyModel loginData = new LoginBodyModel(LOGIN_USERNAME, LOGIN_PASSWORD);
 
         SuccessfulLoginResponseModel loginResponse = given(loginRequestSpec)
                 .body(loginData)
@@ -29,18 +24,17 @@ public class LoginTests extends BaseTest{
                 .spec(successfulLoginResponseSpec)
                 .extract().as(SuccessfulLoginResponseModel.class);
 
-        String expectedTokenPath = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9";
         String actualAccess = loginResponse.access();
         String actualRefresh = loginResponse.refresh();
 
-        assertThat(actualAccess).startsWith(expectedTokenPath);
-        assertThat(actualRefresh).startsWith(expectedTokenPath);
+        assertThat(actualAccess).startsWith(LOGIN_TOKEN_PREFIX);
+        assertThat(actualRefresh).startsWith(LOGIN_TOKEN_PREFIX);
         assertThat(actualAccess).isNotEqualTo(actualRefresh);
     }
 
     @Test
     public void wrongPasswordLoginTest(){
-        LoginBodyModel loginData = new LoginBodyModel(username, wrongPassword);
+        LoginBodyModel loginData = new LoginBodyModel(LOGIN_USERNAME, LOGIN_WRONG_PASSWORD);
 
         WrongCredentialsLoginResponseModel loginResponse = given(loginRequestSpec)
                 .body(loginData)
@@ -50,13 +44,28 @@ public class LoginTests extends BaseTest{
                 .spec(wrongLoginResponseSpec)
                 .extract().as(WrongCredentialsLoginResponseModel.class);
 
-        String expectedDetailedError = "Invalid username or password.";
         String actualDetailedError = loginResponse.detail();
 
-        assertThat(actualDetailedError).isEqualTo(expectedDetailedError);
+        assertThat(actualDetailedError).isEqualTo(LOGIN_WRONG_CREDENTIALS_ERROR);
     }
 
     // todo add negative tests
+    @Test
+    public void emptyUserNameLoginTest(){
+        LoginBodyModel loginData = new LoginBodyModel(LOGIN_EMPTY, LOGIN_PASSWORD);
+
+        EmptyUsernameLoginResponseModel loginResponse = given(loginRequestSpec)
+                .body(loginData)
+                .when()
+                .post("/auth/token/")
+                .then()
+                .spec(emptyUsernameLoginResponseSpec)
+                .extract().as(EmptyUsernameLoginResponseModel.class);
+
+        String actualDetailedError = loginResponse.username().getFirst();
+
+        assertThat(actualDetailedError).isEqualTo(LOGIN_EMPTY_CREDENTIAL_ERROR);
+    }
 
 //    @Test
 //    public void successfulLoginTest(){
