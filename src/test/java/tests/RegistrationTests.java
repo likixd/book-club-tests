@@ -1,23 +1,19 @@
 package tests;
-import models.registration.lombok.RegistrationBodyModelLombok;
-import models.registration.lombok.RegistrationResponseModelLombok;
-import models.registration.pojo.RegistrationBodyModelPojo;
-import models.registration.pojo.RegistrationResponseModelPojo;
-import models.registration.records.ExistingUser400ResponseModelRecords;
-import models.registration.records.RegistrationBodyModelRecords;
-import models.registration.records.RegistrationResponseModelRecords;
+import models.registration.ExistingUserResponseModel;
+import models.registration.RegistrationBodyModel;
+import models.registration.SuccessfulRegistrationResponseModel;
 import net.datafaker.Faker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
 import static io.restassured.http.ContentType.JSON;
-import static org.hamcrest.Matchers.is;
+import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.hamcrest.Matchers.notNullValue;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 //https://book-club.qa.guru/api/v1/docs/swagger/
 
-public class RegistrationTests {
+public class RegistrationTests extends BaseTest{
     String username;
     String password;
 
@@ -28,189 +24,84 @@ public class RegistrationTests {
         password = faker.name().maleFirstName();
     }
 
+
     @Test
     public void successfulRegistrationTest(){
+        RegistrationBodyModel registrationData = new RegistrationBodyModel(username, password);
 
-        String data = "{\"username\":\"" + username + "\", \"password\": \"" + password + "\"}";
-
-        given()
+        SuccessfulRegistrationResponseModel registrationResponse = given()
                 .log().all()
                 .contentType(JSON)
-                .body(data)
+                .body(registrationData)
+                .basePath("/api/v1/")
                 .when()
-                .post("https://book-club.qa.guru/api/v1/users/register/")
+                .post("/users/register/")
                 .then()
                 .log().all()
                 .statusCode(201)
-                .body("username", is(username))
-                .body("id", notNullValue());
-    }
-
-    @Test
-    public void successfulRegistrationTest_with_records(){
-        RegistrationBodyModelRecords data = new RegistrationBodyModelRecords(username, password);
-
-        RegistrationResponseModelRecords registrationResponse = given()
-                .log().all()
-                .contentType(JSON)
-                .body(data)
-                .when()
-                .post("https://book-club.qa.guru/api/v1/users/register/")
-                .then()
-                .log().all()
-                .statusCode(201)
+                .body(matchesJsonSchemaInClasspath("schemas/registration/successful_registration_response_schema.json"))
+                .body("id", notNullValue())
+                .body("username", notNullValue())
+                .body("remoteAddr", notNullValue())
                 .extract()
-                .as(RegistrationResponseModelRecords.class);
+                .as(SuccessfulRegistrationResponseModel.class);
 
-        assertEquals(username, registrationResponse.username());
+        assertThat(registrationResponse.username()).isEqualTo(username);
+        assertThat(registrationResponse.id()).isGreaterThan(0);
+        assertThat(registrationResponse.firstName()).isEqualTo("");
+        assertThat(registrationResponse.lastName()).isEqualTo("");
+        assertThat(registrationResponse.email()).isEqualTo("");
+
+        String ipAddrRegexp = "^((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}"
+                +"(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)$";
+        assertThat(registrationResponse.remoteAddr()).matches(ipAddrRegexp);
     }
 
     @Test
-    public void successfulRegistrationTest_with_lombok(){
+    public void existingUserWrongRegistrationTest(){
+        RegistrationBodyModel registrationData = new RegistrationBodyModel(username, password);
 
-        RegistrationBodyModelLombok data = new RegistrationBodyModelLombok();
-        data.setUsername(username);
-        data.setPassword(password);
-
-        // с конструктором
-//        RegistrationBodyModelLombok data = new RegistrationBodyModelLombok(username, password);
-
-        RegistrationResponseModelLombok registrationResponse = given()
+        SuccessfulRegistrationResponseModel firstRegistrationResponse = given()
                 .log().all()
                 .contentType(JSON)
-                .body(data)
+                .body(registrationData)
+                .basePath("/api/v1/")
                 .when()
-                .post("https://book-club.qa.guru/api/v1/users/register/")
+                .post("/users/register/")
                 .then()
                 .log().all()
                 .statusCode(201)
+                .body(matchesJsonSchemaInClasspath("schemas/registration/successful_registration_response_schema.json"))
+                .body("id", notNullValue())
+                .body("username", notNullValue())
+                .body("remoteAddr", notNullValue())
                 .extract()
-                .as(RegistrationResponseModelLombok.class);
+                .as(SuccessfulRegistrationResponseModel.class);
 
-        assertEquals(username, registrationResponse.getUsername());
-    }
+        assertThat(firstRegistrationResponse.username()).isEqualTo(username);
 
-    @Test
-    public void successfulRegistrationTest_with_pojo(){
-
-        RegistrationBodyModelPojo data = new RegistrationBodyModelPojo();
-        data.setUsername(username);
-        data.setPassword(password);
-
-//        с конструктором
-//        RegistrationBodyModelPojo data = new RegistrationBodyModelPojo(username, password);
-
-        RegistrationResponseModelPojo registrationResponse = given()
+        ExistingUserResponseModel secondRegistrationResponse = given()
                 .log().all()
                 .contentType(JSON)
-                .body(data)
+                .body(registrationData)
+                .basePath("/api/v1/")
                 .when()
-                .post("https://book-club.qa.guru/api/v1/users/register/")
-                .then()
-                .log().all()
-                .statusCode(201)
-                .extract()
-                .as(RegistrationResponseModelPojo.class);
-
-        assertEquals(username, registrationResponse.getUsername());
-    }
-
-    @Test
-    public void successfulRegistrationTest_badPractice(){
-        String data = "{\"username\":\"" + username + "\", \"password\": \"" + password + "\"}";
-
-        given()
-                .log().all()
-                .contentType(JSON)
-                .body(data)
-                .when()
-                .post("https://book-club.qa.guru/api/v1/users/register/")
-                .then()
-                .log().all()
-                .statusCode(201)
-                .body("username", is(username))
-                .body("id", notNullValue());
-    }
-
-    @Test
-    public void existingUser400Test(){
-        RegistrationBodyModelRecords data = new RegistrationBodyModelRecords(username, password);
-
-        given()
-                .log().all()
-                .contentType(JSON)
-                .body(data)
-                .when()
-                .post("https://book-club.qa.guru/api/v1/users/register/")
-                .then()
-                .log().all()
-                .statusCode(201)
-                .body("username", is(username))
-                .body("id", notNullValue());
-
-        ExistingUser400ResponseModelRecords response =
-        given()
-                .log().all()
-                .contentType(JSON)
-                .body(data)
-                .when()
-                .post("https://book-club.qa.guru/api/v1/users/register/")
+                .post("/users/register/")
                 .then()
                 .log().all()
                 .statusCode(400)
+                .body(matchesJsonSchemaInClasspath("schemas/registration/existing_user_registration_response_schema.json"))
+                .body("username", notNullValue())
                 .extract()
-                .as(ExistingUser400ResponseModelRecords.class);
+                .as(ExistingUserResponseModel.class);
 
         String expectedError = "A user with that username already exists.";
-        assertEquals(expectedError, response.username().get(0));
-        assertEquals(expectedError, response.username().getFirst());
+        String actualError = secondRegistrationResponse.username().getFirst();
+        assertThat(actualError).isEqualTo(expectedError);
+
+
     }
 
-    @Test
-    public void invalidUsername400Test(){
-        String data = "{\"username\":\"" + username + "\", \"password\": \"" + password + "\"}";
-
-        given()
-                .log().all()
-                .contentType(JSON)
-                .body(data)
-                .when()
-                .post("https://book-club.qa.guru/api/v1/users/register/")
-                .then()
-                .log().all()
-                .statusCode(201)
-                .body("username", is(username))
-                .body("id", notNullValue());
-    }
-
-    @Test
-    public void unsupportedMediaType415Test(){
-        String data = "{\"username\":\"" + username + "\", \"password\": \"" + password + "\"}";
-
-        given()
-                .log().all()
-                .body(data)
-                .when()
-                .post("https://book-club.qa.guru/api/v1/users/register/")
-                .then()
-                .log().all()
-                .statusCode(201)
-                .body("username", is(username))
-                .body("id", notNullValue());
-    }
-
-    @Test
-    public void negativeRegistration500Test(){
-        String data = "{\"username\":\"" + username + "\", \"password\": \"" + password + "\"}";
-
-        given()
-                .body(data)
-                .when()
-                .post("https://book-club.qa.guru/api/v1/users/register")
-                .then()
-                .statusCode(201)
-                .body("username", is(username))
-                .body("id", notNullValue());
-    }
+    // todo add negative tests
 
 }

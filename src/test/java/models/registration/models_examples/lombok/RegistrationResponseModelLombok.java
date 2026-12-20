@@ -1,4 +1,4 @@
-package models.registration.lombok;
+package models.registration.models_examples.lombok;
 
 import lombok.Data;
 

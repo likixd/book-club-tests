@@ -1,9 +1,7 @@
-package models.registration.lombok;
+package models.registration.models_examples.lombok;
 
 
-import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @Data
 //для работы с конструктором

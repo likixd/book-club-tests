@@ -1,4 +1,4 @@
-package models.registration.records;
+package models.registration.models_examples.records;
 
 import static java.lang.String.format;
 

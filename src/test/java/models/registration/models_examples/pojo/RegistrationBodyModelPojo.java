@@ -1,4 +1,4 @@
-package models.registration.pojo;
+package models.registration.models_examples.pojo;
 
 public class RegistrationBodyModelPojo   {
     String username;
