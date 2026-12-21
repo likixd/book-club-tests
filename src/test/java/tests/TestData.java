@@ -6,6 +6,7 @@ public class TestData {
     public static final String LOGIN_PASSWORD = "rimma123";
     public static final String LOGIN_WRONG_PASSWORD = "rimma12";
     public static final String LOGIN_EMPTY = "";
+    public static final String LOGIN_LONG_USERNAME = "123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890AAA";
 
     public static final String LOGIN_TOKEN_PREFIX = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9";
     public static final String LOGIN_WRONG_CREDENTIALS_ERROR = "Invalid username or password.";
@@ -17,4 +18,7 @@ public class TestData {
     public static final String REGISTRATION_IP_REGEXP =
             "^((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}"
                     + "(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)$";
+
+    public static final String REGISTRATION_LONG_USER_ERROR =
+            "Ensure this field has no more than 150 characters.";
 }

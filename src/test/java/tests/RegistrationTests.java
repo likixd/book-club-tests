@@ -1,16 +1,14 @@
 package tests;
-import models.registration.ExistingUserResponseModel;
-import models.registration.RegistrationBodyModel;
-import models.registration.SuccessfulRegistrationResponseModel;
+import models.registration.*;
 import net.datafaker.Faker;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
-import static io.restassured.http.ContentType.JSON;
-import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
-import static org.hamcrest.Matchers.notNullValue;
+import static specs.registration.RegistrationSpecs.*;
+import static tests.TestData.*;
 //https://book-club.qa.guru/api/v1/docs/swagger/
 
 public class RegistrationTests extends BaseTest{
@@ -29,22 +27,13 @@ public class RegistrationTests extends BaseTest{
     public void successfulRegistrationTest(){
         RegistrationBodyModel registrationData = new RegistrationBodyModel(username, password);
 
-        SuccessfulRegistrationResponseModel registrationResponse = given()
-                .log().all()
-                .contentType(JSON)
+        SuccessfulRegistrationResponseModel registrationResponse = given(registrationRequestSpec)
                 .body(registrationData)
-                .basePath("/api/v1/")
                 .when()
                 .post("/users/register/")
                 .then()
-                .log().all()
-                .statusCode(201)
-                .body(matchesJsonSchemaInClasspath("schemas/registration/successful_registration_response_schema.json"))
-                .body("id", notNullValue())
-                .body("username", notNullValue())
-                .body("remoteAddr", notNullValue())
-                .extract()
-                .as(SuccessfulRegistrationResponseModel.class);
+                .spec(successfulRegistrationResponseSpec)
+                .extract().as(SuccessfulRegistrationResponseModel.class);
 
         assertThat(registrationResponse.username()).isEqualTo(username);
         assertThat(registrationResponse.id()).isGreaterThan(0);
@@ -52,56 +41,69 @@ public class RegistrationTests extends BaseTest{
         assertThat(registrationResponse.lastName()).isEqualTo("");
         assertThat(registrationResponse.email()).isEqualTo("");
 
-        String ipAddrRegexp = "^((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}"
-                +"(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)$";
-        assertThat(registrationResponse.remoteAddr()).matches(ipAddrRegexp);
+        assertThat(registrationResponse.remoteAddr()).matches(REGISTRATION_IP_REGEXP);
     }
 
     @Test
     public void existingUserWrongRegistrationTest(){
         RegistrationBodyModel registrationData = new RegistrationBodyModel(username, password);
 
-        SuccessfulRegistrationResponseModel firstRegistrationResponse = given()
-                .log().all()
-                .contentType(JSON)
+        SuccessfulRegistrationResponseModel firstRegistrationResponse = given(registrationRequestSpec)
                 .body(registrationData)
-                .basePath("/api/v1/")
                 .when()
                 .post("/users/register/")
                 .then()
-                .log().all()
-                .statusCode(201)
-                .body(matchesJsonSchemaInClasspath("schemas/registration/successful_registration_response_schema.json"))
-                .body("id", notNullValue())
-                .body("username", notNullValue())
-                .body("remoteAddr", notNullValue())
-                .extract()
-                .as(SuccessfulRegistrationResponseModel.class);
+                .spec(successfulRegistrationResponseSpec)
+                .extract().as(SuccessfulRegistrationResponseModel.class);
 
         assertThat(firstRegistrationResponse.username()).isEqualTo(username);
 
-        ExistingUserResponseModel secondRegistrationResponse = given()
-                .log().all()
-                .contentType(JSON)
+        ExistingUserResponseModel secondRegistrationResponse = given(registrationRequestSpec)
                 .body(registrationData)
-                .basePath("/api/v1/")
                 .when()
                 .post("/users/register/")
                 .then()
-                .log().all()
-                .statusCode(400)
-                .body(matchesJsonSchemaInClasspath("schemas/registration/existing_user_registration_response_schema.json"))
-                .body("username", notNullValue())
-                .extract()
-                .as(ExistingUserResponseModel.class);
+                .spec(existingUserWrongResponseSpec)
+                .extract().as(ExistingUserResponseModel.class);
 
-        String expectedError = "A user with that username already exists.";
         String actualError = secondRegistrationResponse.username().getFirst();
-        assertThat(actualError).isEqualTo(expectedError);
-
-
+        assertThat(actualError).isEqualTo(REGISTRATION_EXISTING_USER_ERROR);
     }
 
     // todo add negative tests
+    @Test
+    public void emptyUserNameRegistrationTest(){
+        RegistrationBodyModel registrationData = new RegistrationBodyModel(LOGIN_EMPTY, LOGIN_PASSWORD);
+
+        EmptyUsernameRegistrationResponseModel emptyUsernameResponse = given(registrationRequestSpec)
+                .body(registrationData)
+                .when()
+                .post("/users/register/")
+                .then()
+                .spec(emptyUsernameRegistrationResponseSpec)
+                .extract().as(EmptyUsernameRegistrationResponseModel.class);
+
+        String actualDetailedError = emptyUsernameResponse.username().getFirst();
+
+        Assertions.assertThat(actualDetailedError).isEqualTo(LOGIN_EMPTY_CREDENTIAL_ERROR);
+    }
+
+    @Test
+    public void longUserNameRegistrationTest(){
+        RegistrationBodyModel registrationData = new RegistrationBodyModel(LOGIN_LONG_USERNAME, LOGIN_PASSWORD);
+
+        LongUsernameRegistrationResponseModel longUsernameResponse = given(registrationRequestSpec)
+                .body(registrationData)
+                .when()
+                .post("/users/register/")
+                .then()
+                .spec(longUsernameRegistrationResponseSpec)
+                .extract().as(LongUsernameRegistrationResponseModel.class);
+
+        String actualDetailedError = longUsernameResponse.username().getFirst();
+
+        Assertions.assertThat(actualDetailedError).isEqualTo(REGISTRATION_LONG_USER_ERROR);
+    }
+
 
 }
