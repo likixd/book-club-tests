@@ -21,4 +21,10 @@ public class TestData {
 
     public static final String REGISTRATION_LONG_USER_ERROR =
             "Ensure this field has no more than 150 characters.";
+
+    public static final String LOGOUT_WRONG_TOKEN = "test";
+    public static final String LOGOUT_WRONG_TOKEN_DETAIL_ERROR = "Token is invalid";
+    public static final String LOGOUT_WRONG_TOKEN_CODE_ERROR = "token_not_valid";
+    public static final String LOGOUT_TOKEN_EMPTY = "";
+    public static final String LOGOUT_TOKEN_EMPTY_DETAIL_ERROR = "This field may not be blank.";
 }
